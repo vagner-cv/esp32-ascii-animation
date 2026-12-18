@@ -36,8 +36,8 @@ int main(int argc,char **argv) {
   // Verify 32-bit millis rollover preserves the animation step.
   lastTick=UINT32_MAX-10;lastDraw=lastTick;hostMillis=20;
   uint32_t before=clockMs;tick();assert(clockMs==before+31);
-  for(int i=0;i<(ASCII_GLOBE?96:48);++i) {
-    renderFrame((ASCII_GLOBE?22:14)+i*0.125f);
+  for(int i=0;i<(ASCII_FIREWORKS?144:(ASCII_GLOBE?96:48));++i) {
+    renderFrame((ASCII_FIREWORKS?0:(ASCII_GLOBE?22:14))+i*0.125f);
     char file[32];snprintf(file,sizeof(file),"/frame-%03d.ppm",i);
     ppm(std::string(argv[1])+file);
   }

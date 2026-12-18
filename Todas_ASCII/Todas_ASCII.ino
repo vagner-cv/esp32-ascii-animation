@@ -1,4 +1,4 @@
-// Firmware unico: seis animacoes. Botao curto = proxima; segurar 1s = luminosidade.
+// Firmware unico: oito animacoes. Botao curto = proxima; segurar 1s = luminosidade.
 #define ASCII_TREE 1
 #define ASCII_CODE 0
 #define ASCII_GLOBE 0

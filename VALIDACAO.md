@@ -1,4 +1,4 @@
-# Validação das seis animações
+# Validação das animações
 
 ## Ambiente e compilação real
 
@@ -8,7 +8,7 @@
 - Alvo: `esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=huge_app,CDCOnBoot=cdc`.
 - Construtores SPI/ST7789/Canvas, fonte e APIs compilados com a biblioteca real e a toolchain Xtensa do core.
 
-As seis configurações finais compilaram e linkaram com sucesso com a toolchain do ESP32-S3:
+Registro de compilação das seis versões iniciais, com a toolchain do ESP32-S3:
 
 | Configuração | Compilação | Flash (bytes) | Globais RAM (bytes) |
 | --- | --- | ---: | ---: |
@@ -100,4 +100,20 @@ Para restaurar um firmware anterior, grave novamente o sketch do projeto corresp
 
 `tests/all_test.cpp` verifica alternância das seis cenas, retorno à primeira, reutilização do cache, debounce, toque curto e toque longo sem avanço extra, além do ganho de luminosidade. Teste no computador com AddressSanitizer/UndefinedBehaviorSanitizer aprovado. O botão físico e o ganho na tela precisam ser conferidos na placa.
 
-Compilação real de `Todas_ASCII`: aprovada com o mesmo FQBN e versões acima; 399.616 bytes de flash e 74.048 bytes de variáveis globais. Regressão do renderizador e controles das seis versões individuais aprovada no computador.
+Registro anterior do firmware único: 399.616 bytes de flash e 74.048 bytes globais, antes da inclusão dos fogos.
+
+## Fogos de Ano-Novo e navegação com oito opções
+
+`tests/fireworks_test.cpp` verifica 720 quadros nos dois layouts, subida/explosão/fade, reflexo da explosão mais luminoso que a água antes do lançamento, profundidade finita e limites de tela. Executado nas duas densidades com AddressSanitizer e UndefinedBehaviorSanitizer, sem erros. O efeito é calculado por quadro e não precisa de cache de pontos.
+
+`tests/all_test.cpp` passou a percorrer oito modos, inclusive as duas opções de fogos, verificando o retorno à primeira cena e os controles de toque curto/longo. As oito versões individuais também passaram nos testes de renderização e serial no computador.
+
+A prévia dos fogos contém o ciclo completo de 18 segundos: 144 quadros a 8 FPS na simulação. Isso não é uma medição de FPS na placa. O teste físico dos fogos ainda está pendente.
+
+Compilações finais dos fogos e do firmware único atualizado: aprovadas com o mesmo FQBN e toolchain descritos acima.
+
+| Firmware | Flash (bytes) | Globais RAM (bytes) |
+| --- | ---: | ---: |
+| `Fogos_ASCII` | 386,688 | 73,968 |
+| `Fogos_ASCII_Codigo` | 392,396 | 74,016 |
+| `Todas_ASCII` | 408,104 | 74,048 |

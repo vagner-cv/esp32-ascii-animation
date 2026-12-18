@@ -13,7 +13,7 @@ namespace ascii_show {
 #ifndef ASCII_BUTTON_PIN
 #define ASCII_BUTTON_PIN 12
 #endif
-static bool showTree=ASCII_TREE,showGlobe=ASCII_GLOBE,showCode=ASCII_CODE;
+static bool showTree=ASCII_TREE,showGlobe=ASCII_GLOBE,showCode=ASCII_CODE,showFireworks=ASCII_FIREWORKS;
 static uint8_t modeIndex=0,exposureIndex=0;
 static float exposure=1.0f;
 // Waveshare ESP32-S3-LCD-1.3: integrated LCD pins, offsets and display rotation.
@@ -91,11 +91,11 @@ inline void codePanel(float time) {
   canvas->fillRect(0,TOP,240,HEADER,rgb(20,27,42));
   canvas->drawFastHLine(0,TOP,240,rgb(64,79,102));
   canvas->setTextColor(rgb(157,186,211));canvas->setCursor(4,TOP+3);
-  canvas->print(showGlobe?"snow_globe.cpp":(showTree?"christmas_tree.cpp":"jellyfish.cpp"));
+  canvas->print(showFireworks?"fireworks.cpp":showGlobe?"snow_globe.cpp":(showTree?"christmas_tree.cpp":"jellyfish.cpp"));
   canvas->setTextColor(rgb(85,224,191));canvas->setCursor(192,TOP+3);
   canvas->print(paused?"PAUSADO":"CODIGO");
-  const char *const *lines=showGlobe?GLOBE_CODE:(showTree?TREE_CODE:JELLY_CODE);
-  int length=showGlobe?GLOBE_CODE_COUNT:(showTree?TREE_CODE_COUNT:JELLY_CODE_COUNT);
+  const char *const *lines=showFireworks?FIREWORKS_CODE:showGlobe?GLOBE_CODE:(showTree?TREE_CODE:JELLY_CODE);
+  int length=showFireworks?FIREWORKS_CODE_COUNT:showGlobe?GLOBE_CODE_COUNT:(showTree?TREE_CODE_COUNT:JELLY_CODE_COUNT);
   uint32_t scroll=uint32_t(time*12);
   int first=(scroll/LINE_H)%length, offset=scroll%LINE_H;
   canvas->fillRect(0,BODY+3*LINE_H,240,LINE_H,rgb(19,31,48));
@@ -127,13 +127,13 @@ inline void renderFrame(float time) {
   canvas->flush();
 }
 inline void selectMode(uint8_t mode) {
-  modeIndex=mode%6;showTree=modeIndex<2;showGlobe=modeIndex>=4;showCode=(modeIndex%2)!=0;
-  scene->tree=showTree;scene->globe=showGlobe;
+  modeIndex=mode%8;showTree=modeIndex<2;showGlobe=modeIndex>=4 && modeIndex<6;showFireworks=modeIndex>=6;showCode=(modeIndex%2)!=0;
+  scene->tree=showTree;scene->globe=showGlobe;scene->fireworks=showFireworks;
   if(showTree)scene->buildTree();
   else if(showGlobe)scene->buildGlobe();
   else scene->count=0;
   clockMs=0;paused=false;lastTick=millis();
-  Serial.printf("Modo %u: %s / %s\n",unsigned(modeIndex+1),showGlobe?"globo":(showTree?"arvore":"agua-viva"),showCode?"com codigo":"tela cheia");
+  Serial.printf("Modo %u: %s / %s\n",unsigned(modeIndex+1),showFireworks?"fogos":showGlobe?"globo":(showTree?"arvore":"agua-viva"),showCode?"com codigo":"tela cheia");
 }
 inline void pollButton() {
   static bool rawDown=false,stableDown=false,longHandled=false;
@@ -184,11 +184,11 @@ inline void begin() {
       canvas->print("Ative OPI PSRAM");canvas->flush();return;
     }
   }
-  static Scene instance(showTree,storage,showGlobe,storageCapacity);scene=&instance;
+  static Scene instance(showTree,storage,showGlobe,storageCapacity);scene=&instance;scene->fireworks=showFireworks;
   if(showTree) scene->buildTree();
   if(showGlobe) scene->buildGlobe();
   if(scene->overflow) { Serial.println("ERRO: capacidade de pontos excedida"); return; }
-  Serial.printf("ASCII %s / %s | pontos=%d | grade=%dx%d\n",showGlobe?"globo de neve":(showTree?"arvore":"agua-viva"),showCode?"com codigo":"tela cheia",scene->count,COLS,showCode?SPLIT_ROWS:MAX_ROWS);
+  Serial.printf("ASCII %s / %s | pontos=%d | grade=%dx%d\n",showFireworks?"fogos":showGlobe?"globo de neve":(showTree?"arvore":"agua-viva"),showCode?"com codigo":"tela cheia",scene->count,COLS,showCode?SPLIT_ROWS:MAX_ROWS);
   Serial.println("Serial: p=pausar/retomar, r=reiniciar. 115200 baud.");
   ready=true;lastTick=millis();lastReport=lastTick;
   if(ASCII_ALL){pinMode(ASCII_BUTTON_PIN,INPUT_PULLUP);selectMode(0);}

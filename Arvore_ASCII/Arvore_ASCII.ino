@@ -2,6 +2,7 @@
 // Requer GFX Library for Arduino (Moon On Our Nation).
 // Gerado por tools/generate.py; fonte original em ../engine/.
 // Serial: p pausa/retoma, r reinicia; 115200 baud.
+#define ASCII_FIREWORKS 0
 #define ASCII_TREE 1
 #define ASCII_CODE 0
 #define ASCII_GLOBE 0

@@ -12,6 +12,9 @@ namespace ascii_show {
 #ifndef ASCII_GLOBE
 #define ASCII_GLOBE 0
 #endif
+#ifndef ASCII_FIREWORKS
+#define ASCII_FIREWORKS 0
+#endif
 constexpr float PI_F = 3.14159265358979323846f;
 constexpr float TAU = 2.0f * PI_F;
 constexpr int CELL_W = ASCII_HIGH_DETAIL?3:4, CELL_H = ASCII_HIGH_DETAIL?4:6;
@@ -72,6 +75,7 @@ class Scene {
   int rows = MAX_ROWS;
   bool tree;
   bool globe;
+  bool fireworks=false;
   Point *points;
   int pointCapacity;
   uint32_t normalSeen=0,brightSeen=0;
@@ -90,6 +94,7 @@ class Scene {
   }
   float viewScale() const { return (rows*CELL_H)*(globe?0.345f:0.37f); }
   void buildGlobe();
+  void drawFireworks(float t);
   void drawGlobe(float t);
   void glass();
   static bool snowflake(int i,float t,float &x,float &y,float &z);
@@ -339,7 +344,8 @@ class Scene {
     for(int i=0;i<COLS*MAX_ROWS;++i) cells[i]={10000,0,' ',0};
     angle=t*TAU/(globe?24:20); spinC=cosf(angle);spinS=sinf(angle);
     background(t);
-    if(globe) drawGlobe(t);
+    if(fireworks) drawFireworks(t);
+    else if(globe) drawGlobe(t);
     else if(tree) drawTree(t);
     else {
       jelly(t,0,0.02f+0.055f*sinf(t*1.2f),0,1);
@@ -370,3 +376,5 @@ inline uint16_t glyphBits(char c) {
 }
 } // namespace ascii_show
 #include "SnowGlobe.h"
+
+#include "Fireworks.h"
