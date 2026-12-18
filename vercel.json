@@ -1,0 +1,1 @@
+{"version":2,"framework":null,"installCommand":"","buildCommand":"node desktop/tools/prepare-web.cjs","outputDirectory":"desktop/dist/web","cleanUrls":true,"headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"no-referrer"}]}]}

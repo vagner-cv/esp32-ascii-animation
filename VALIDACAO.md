@@ -46,11 +46,11 @@ Se o CLI usar um arquivo de configuração específico, defina `ARDUINO_CONFIG=/
 
 `tests/globe_test.cpp` verifica:
 
-- 17.351 pontos de geometria, normais compactas unitárias e cenário dentro da esfera, com o pedestal externo.
+- 13.229 pontos de geometria, normais compactas unitárias e cenário dentro da esfera, com o pedestal externo.
 - Flocos confinados ao globo, queda vertical, piso e funcionamento após longo tempo simulado.
 - 320 quadros nos dois layouts, rotação, emissão das luzes e profundidade finita.
 - Vidro transparente preserva o cenário central, contorno permanece visível e um objeto na frente continua na frente do vidro.
-- Cache leve com 512, 2.048 e 3.072 posições mantém torre, templo, estrutura vermelha e luzes.
+- Cache leve com 512, 2.048 e 3.072 posições mantém casas, pinheiro e luzes.
 
 O conjunto foi executado nos modos **80 × 60 suavizado** e **60 × 40 nítido**, com **AddressSanitizer e UndefinedBehaviorSanitizer**, sem erros de memória ou comportamento indefinido nos testes. A detecção de vazamentos do LeakSanitizer foi desativada porque este ambiente usa ptrace; a checagem de limites do AddressSanitizer permaneceu ativa.
 
@@ -117,3 +117,15 @@ Compilações finais dos fogos e do firmware único atualizado: aprovadas com o 
 | `Fogos_ASCII` | 386,688 | 73,968 |
 | `Fogos_ASCII_Codigo` | 392,396 | 74,016 |
 | `Todas_ASCII` | 408,104 | 74,048 |
+
+## Revisão: vila natalina e computador
+
+O globo agora contém duas casas com telhados nevados e um pinheiro decorado. A escrita da cidade foi removida. O teste `globe_test.cpp` passou com AddressSanitizer/UndefinedBehaviorSanitizer: 13.229 pontos, limites da neve, vidro, profundidade e 320 quadros. As oito prévias foram regeneradas.
+
+`GloboNeve_ASCII`, `GloboNeve_ASCII_Codigo` e `Todas_ASCII` foram recompilados com a toolchain ESP32-S3 real após esta revisão. O firmware único ocupa 407.920 bytes de flash e 74.048 bytes globais. Não foi realizado novo upload físico.
+
+O teste `desktop/tests/browser.cjs` passou em Chromium/Linux com WebGL2 via SwiftShader: quatro cenas, pausa, mudança de cena, tela cheia, código, detalhe, movimento, cartão, cópia de link, texto tratado como texto e persistência da URL. Também verifica erro legível quando WebGL2 está indisponível.
+
+Geometria do computador: árvore 243.671 pontos; globo 166.747; água-viva 161.000; fogos 46.442. Janela 3840 × 2160: canvas 3840 × 2062, grade 720 × 257 (185.040 células). Celular simulado 390 × 844: canvas 390 × 719, grade 97 × 119. Sem erros JavaScript ou WebGL nesses testes. Isso não é medição de desempenho em GPU física nem execução nativa Windows.
+
+O pacote Windows preserva os arquivos e licenças do Electron 45.8.2 oficial, confere SHA-256 do runtime, assinatura PE x64 do executável e CRC de todos os arquivos do ZIP. Execução nativa em Windows 10/11 ainda precisa ser conferida. Consulte `desktop/README.md` para reproduzir.

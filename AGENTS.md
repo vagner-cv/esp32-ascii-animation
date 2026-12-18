@@ -27,3 +27,7 @@ Este repositório contém oito animações ASCII para a **Waveshare ESP32-S3-LCD
 `Todas_ASCII` reúne as oito cenas. Botão padrão GPIO12, correspondente ao botão externo próximo documentado na montagem; confirmar a ligação física. Clique curto avança; segurar 1s muda ganho das cores. Backlight GPIO20 permanece em HIGH. Não confundir ganho de renderização com PWM do backlight.
 
 Os fogos estão em `engine/Fireworks.h`: manter lançamento, explosões, queda/fade e reflexos na água. As duas opções são os modos 7 e 8 do firmware único.
+
+## Windows e web
+
+A implementação de computador está em `desktop/app/` (WebGL2, JavaScript sem dependências). `desktop/main.cjs` é a janela Electron; `desktop/tools/build-windows.py` empacota o runtime oficial verificando hash. Não versionar `desktop/dist/` nem caches: publicar pacotes grandes como assets de release. `vercel.json` publica apenas a versão web estática. Não afirmar teste nativo Windows com base apenas no teste Chromium/Linux. Manter a vila do globo genérica nas duas plataformas.

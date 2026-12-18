@@ -12,7 +12,7 @@ static uint64_t checksum(const Scene &s) {
 int main() {
   std::unique_ptr<Point[]> storage(new Point[MAX_POINTS]);
   Scene globe(false,storage.get(),true);globe.buildGlobe();
-  assert(!globe.overflow && globe.count>12000 && globe.count<=MAX_POINTS);
+  assert(!globe.overflow && globe.count>10000 && globe.count<=MAX_POINTS);
   int windows=0,architecture=0,temple=0;
   for(int i=0;i<globe.count;++i) {
     const Point &p=globe.points[i];
@@ -26,7 +26,7 @@ int main() {
     if(p.kind==ARCH)++architecture;
     if(p.kind==SNOW)++temple;
   }
-  assert(windows>60 && architecture>1000 && temple>1000);
+  assert(windows>60 && architecture>800 && temple>1000);
   int tested=0,falling=0;
   for(float time:{0.0f,2.0f,15.0f,24.0f,10000.0f,3000000.0f}) for(int i=0;i<190;++i) {
     float x,y,z;
@@ -66,12 +66,12 @@ int main() {
     std::unique_ptr<Point[]> small(new Point[capacity]);
     Scene light(false,small.get(),true,capacity);light.buildGlobe();
     assert(!light.overflow && light.count<=capacity && light.count>capacity*3/4);
-    bool tower=false,temple=false,swing=false,bulb=false;
+    bool tower=false,temple=false,pine=false,bulb=false;
     for(int i=0;i<light.count;++i) {
       tower|=light.points[i].kind==ARCH;temple|=light.points[i].kind==SNOW;
-      swing|=light.points[i].kind==RED_STEEL;bulb|=light.points[i].kind==LIGHT;
+      pine|=light.points[i].kind==NEEDLE;bulb|=light.points[i].kind==LIGHT;
     }
-    assert(tower && temple && swing && bulb);
+    assert(tower && temple && pine && bulb);
     light.render(6,true);assert(light.hasGlow);
   }
   printf("PASS: %d globe points, confined falling snow, transparent glass/depth and 320 frames in both layouts.\n",globe.count);

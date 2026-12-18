@@ -119,10 +119,6 @@ inline void renderFrame(float time) {
     canvas->setCursor(87,scene->rows*CELL_H-8);canvas->setTextColor(rgb(222,187,91));
     canvas->print("FELIZ NATAL");
   }
-  if(showGlobe) {
-    canvas->setCursor(75,2);canvas->setTextColor(rgb(192,209,240));
-    canvas->print("SNOW IN BANGKOK");
-  }
   if(showCode) codePanel(time);
   canvas->flush();
 }

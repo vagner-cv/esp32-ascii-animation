@@ -33,3 +33,8 @@ Thumbs.db
 # Python helpers
 __pycache__/
 *.pyc
+
+# Desktop packaging artifacts
+desktop/build-cache/
+desktop/dist/
+desktop/tests/output/

@@ -50,31 +50,28 @@ inline void Scene::buildGlobe() {
       }
     }
   };
-  // A stepped city tower, a pale temple spire and the red Giant Swing.
-  box(-0.11f,SNOW_FLOOR,0.15f,0.23f,0.62f,0.18f,rgb(105,132,165),ARCH);
-  box(-0.14f,0.22f,0.16f,0.17f,0.30f,0.15f,rgb(129,147,174),ARCH);
-  box(-0.11f,0.52f,0.14f,0.12f,0.23f,0.13f,rgb(144,159,183),ARCH);
-  box(-0.11f,0.75f,0.14f,0.07f,0.12f,0.08f,rgb(185,190,212),ARCH);
-  for(int tier=0;tier<10;++tier) {
-    float u=tier/10.0f,w=0.27f*(1-u)+0.025f;
-    box(0.31f,SNOW_FLOOR+tier*0.059f,-0.17f,w,0.032f,w,rgb(239,225,199),SNOW);
-  }
-  for(int j=0;j<16;++j) {
-    float y=0.19f+j*0.012f,r=0.027f*(1-j/16.0f);
-    for(int k=0;k<12;++k) {float a=k*TAU/12;add(0.31f+r*cosf(a),y,-0.17f+r*sinf(a),rgb(247,229,178),0,'+',SNOW,cosf(a),0.45f,sinf(a));}
-  }
-  for(int side=-1;side<=1;side+=2) box(-0.38f+side*0.082f,SNOW_FLOOR,-0.11f,0.026f,0.59f,0.034f,rgb(217,42,48),RED_STEEL);
-  box(-0.38f,0.17f,-0.11f,0.24f,0.035f,0.044f,rgb(237,53,50),RED_STEEL);
-  // Small decorated Christmas tree in the city scene.
+  // Snow-covered cottages form a generic Christmas village.
+  auto cottage=[&](float cx,float cz,float w,float h,float d,uint16_t color) {
+    box(cx,SNOW_FLOOR,cz,w,h,d,color,ARCH);
+    for(int ix=0;ix<24;++ix)for(int iz=0;iz<20;++iz) {
+      float x=(ix/23.0f-0.5f)*w*1.25f,z=(iz/19.0f-0.5f)*d*1.3f;
+      float ridge=0.16f*(1-fabsf(x)/(w*0.625f));
+      add(cx+x,SNOW_FLOOR+h+ridge,cz+z,rgb(237,240,255),0,'#',SNOW,x<0?-0.65f:0.65f,0.76f,0);
+    }
+    box(cx+w*0.22f,SNOW_FLOOR+h+0.08f,cz+0.03f,0.055f,0.13f,0.06f,rgb(149,70,54),ARCH);
+  };
+  cottage(-0.25f,-0.15f,0.34f,0.30f,0.29f,rgb(173,75,62));
+  cottage(0.29f,-0.12f,0.26f,0.24f,0.25f,rgb(171,137,91));
+  // Decorated pine tree behind the cottages.
   for(int row=0;row<18;++row) for(int k=0;k<36;++k) {
     float u=row/18.0f,a=k*TAU/36,r=(0.18f*(1-u))*(0.85f+0.15f*cosf(row*1.8f));
-    add(0.28f+r*cosf(a),SNOW_FLOOR+0.02f+u*0.68f,0.29f+r*sinf(a),rgb(34,182,78),0,'v',NEEDLE,cosf(a),0.4f,sinf(a));
+    add(0.06f+r*cosf(a),SNOW_FLOOR+0.02f+u*0.94f,0.29f+r*sinf(a),rgb(34,182,78),0,'v',NEEDLE,cosf(a),0.4f,sinf(a));
   }
   for(int k=0;k<32;++k) {
     float u=(k+0.5f)/32,a=k*2.39996f,r=0.19f*(1-u);
-    add(0.28f+r*cosf(a),SNOW_FLOOR+0.02f+u*0.68f,0.29f+r*sinf(a),k%4?rgb(255,215,87):rgb(244,48,58),0,'*',LIGHT);
+    add(0.06f+r*cosf(a),SNOW_FLOOR+0.02f+u*0.94f,0.29f+r*sinf(a),k%4?rgb(255,215,87):rgb(244,48,58),0,'*',LIGHT);
   }
-  add(0.28f,0.32f,0.29f,rgb(255,231,142),0,'*',STAR,0,1,0);
+  add(0.06f,0.59f,0.29f,rgb(255,231,142),0,'*',STAR,0,1,0);
   finishPoints();
 }
 
