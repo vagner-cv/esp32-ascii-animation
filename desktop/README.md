@@ -4,7 +4,7 @@ Quatro animações: árvore de Natal, água-viva, globo com vila natalina genér
 
 ## Windows 10/11 x64
 
-[Baixar ZIP portátil](https://github.com/vagner-cv/esp32-ascii-animation/releases/download/windows-v1.0.0/NatalEmASCII-Windows-x64.zip). Extraia **toda a pasta** e abra `NatalEmASCII.exe`. Mantenha os arquivos juntos. Não precisa instalar Python, Node ou Arduino; funciona offline.
+Use o pacote portátil `NatalEmASCII-Windows-x64.zip`, entregue na conversa ou gerado pelo script ao final deste guia. O upload do binário como asset de release foi recusado por autenticação; não há link de download público no GitHub nesta revisão. Extraia **toda a pasta** e abra `NatalEmASCII.exe`. Mantenha os arquivos juntos. Não precisa instalar Python, Node ou Arduino; funciona offline.
 
 Use o seletor ou as setas para mudar de cena; Espaço pausa, F/F11 alterna tela cheia e C mostra o código. O controle Detalhe ajusta a densidade dos caracteres; Luz ajusta o brilho da renderização. Em telas grandes experimente Ultra; em computadores mais lentos mantenha Automático.
 

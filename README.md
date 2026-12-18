@@ -4,7 +4,7 @@
 
 ## Windows e cartão para WhatsApp
 
-[Baixar aplicativo Windows x64](https://github.com/vagner-cv/esp32-ascii-animation/releases/download/windows-v1.0.0/NatalEmASCII-Windows-x64.zip): extraia a pasta inteira e abra **NatalEmASCII.exe**. Inclui as quatro cenas, tela cheia, ajuste de detalhe e painel de código opcional. A versão para computador tem geometria própria com mais detalhes e grade adaptada à janela.
+O pacote portátil **NatalEmASCII-Windows-x64.zip** é gerado por `python3 desktop/tools/build-windows.py` e foi entregue na conversa. Extraia a pasta inteira e abra **NatalEmASCII.exe**. Inclui as quatro cenas, tela cheia, ajuste de detalhe e painel de código opcional. A versão para computador tem geometria própria com mais detalhes e grade adaptada à janela.
 
 [Guia da versão Windows/web e publicação na Vercel](desktop/README.md). Na versão web, **Criar cartão** permite escrever mensagem e assinatura e copiar um link para enviar no WhatsApp. O destinatário abre no navegador, inclusive no celular. Ainda é necessário publicar o site; este repositório já inclui `vercel.json`.
 
