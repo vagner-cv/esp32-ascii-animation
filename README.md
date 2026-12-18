@@ -35,7 +35,7 @@ As prévias são geradas pelo mesmo renderizador C++ do firmware, com tela/seria
 
 ## Efeitos
 
-- **Árvore:** galhos em camadas, crescimento de baixo para cima, rotação completa a cada 20 segundos, fita dourada em espiral, bolas, luzinhas pulsantes, presentes, estrela, chão em perspectiva, partículas e mensagem “FELIZ NATAL”. A sequência de formação reinicia a cada 40 segundos.
+- **Árvore:** galhos em camadas, crescimento de baixo para cima, rotação completa a cada 20 segundos, fita dourada em espiral, bolas, luzinhas pulsantes, presentes, estrela, chão em perspectiva, neve caindo em camadas de profundidade, neve branca sobre os galhos e mensagem “FELIZ NATAL”. A sequência de formação reinicia a cada 40 segundos.
 - **Água-viva:** cúpula volumétrica pulsante, 14 tentáculos, quatro braços centrais, cores que mudam gradualmente, duas águas-vivas pequenas ao fundo e partículas.
 - **Globo de neve:** vila natalina genérica, com duas casas de telhados nevados e um pinheiro decorado, sem escrita sobre a cidade, girando a cada 24 segundos. Inclui 190 flocos que caem dentro da esfera, camada de neve, pedestal de madeira com luzes douradas, vidro transparente com contorno e reflexos fixos à câmera. Os objetos e suas sombras mudam de posição durante a rotação; o reflexo do vidro permanece sobre a cena.
 - **Fogos de Ano-Novo:** ciclo de 18 segundos com foguete ascendente, explosão esférica dourada, núcleos coloridos, pequenas explosões brancas secundárias e chuva de faíscas. Duas pontes estaiadas, cidade ao fundo e reflexos cintilantes na água. Calculado por quadro, sem cache de pontos.

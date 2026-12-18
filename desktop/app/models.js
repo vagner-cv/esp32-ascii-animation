@@ -11,12 +11,15 @@ class Cloud{
 }
 function sky(q,n=900){for(let i=0;i<n;i++){let x=(q.random()-.5)*7,y=(q.random()-.5)*5,z=2+q.random()*2;let c=.12+q.random()*.3;q.add(x,y,z,0,0,-1,[c*.8,c*.9,c],11,0,q.random()*TAU)}}
 function pine(q,cx,base,cz,height,radius,detail=1,grow=false){
- for(let level=0;level<32;level++){let u=level/32,y=base+u*height,R=radius*Math.pow(1-u,1.05),nb=7+Math.floor(15*(1-u));for(let b=0;b<nb;b++){let a=b*TAU/nb+level*.83,L=R*(.9+.2*q.random());for(let j=0;j<Math.round(150*detail);j++){let s=Math.pow(q.random(),.65),rr=L*s,spread=(q.random()-.5)*(.025+.19*s)*(height/2.2),x=Math.cos(a)*rr-Math.sin(a)*spread,z=Math.sin(a)*rr+Math.cos(a)*spread,yy=y+.05*s-.18*s*s*(height/2.2)+(q.random()-.5)*.035;let snow=q.random()<.035&&s>.6;let c=snow?palette.snow:[.08+q.random()*.11,.42+q.random()*.43,.16+q.random()*.16];q.add(cx+x,yy,cz+z,Math.cos(a),.4+q.random()*.4,Math.sin(a),c,snow?5:0,grow?.3+u*5:0,q.random()*TAU,.42+.58*Math.pow(s,1.3))}}}
+ for(let level=0;level<32;level++){let u=level/32,y=base+u*height,R=radius*Math.pow(1-u,1.05),nb=7+Math.floor(15*(1-u));for(let b=0;b<nb;b++){let a=b*TAU/nb+level*.83,L=R*(.9+.2*q.random());for(let j=0;j<Math.round(150*detail);j++){let s=Math.pow(q.random(),.65),rr=L*s,spread=(q.random()-.5)*(.025+.19*s)*(height/2.2),x=Math.cos(a)*rr-Math.sin(a)*spread,z=Math.sin(a)*rr+Math.cos(a)*spread,yy=y+.05*s-.18*s*s*(height/2.2)+(q.random()-.5)*.035;let flake=q.random(),snow=grow?((b*11+level*7)%4===0&&s>.55&&flake>.18):(flake<.035&&s>.6);if(snow)yy+=.012;let c=snow?palette.snow:[.08+q.random()*.11,.42+q.random()*.43,.16+q.random()*.16];let ny=.4+q.random()*.4;q.add(cx+x,yy,cz+z,snow?0:Math.cos(a),snow?1:ny,snow?0:Math.sin(a),c,snow?5:0,grow?.3+u*5:0,q.random()*TAU,snow?1:.42+.58*Math.pow(s,1.3))}}}
  for(let j=0;j<Math.round(14000*detail);j++){let u=q.random(),a=q.random()*TAU,r=radius*(1-u)*.72;q.add(cx+Math.cos(a)*r,base+height*u,cz+Math.sin(a)*r,Math.cos(a),.35,Math.sin(a),[.05,.40,.15],0,grow?.3+u*5:0,0,.45)}
  for(let j=0;j<Math.round(1200*detail);j++){let a=q.random()*TAU;q.add(cx+Math.cos(a)*radius*.085,base-.22+q.random()*.4,cz+Math.sin(a)*radius*.085,Math.cos(a),0,Math.sin(a),palette.wood,4)}
 }
 function star(q,cx,cy,cz,r,n=2400,born=0){for(let j=0;j<n;j++){let a=q.random()*TAU,d=Math.sqrt(q.random())*r,sector=(a/(TAU/5))%1,edge=r*(.44+.56*Math.abs(sector-.5)*2);if(d<edge)q.add(cx+Math.sin(a)*d,cy+Math.cos(a)*d,cz,0,0,-1,palette.gold,16,born,cx,cz)}}
-function tree(){const q=new Cloud();sky(q);pine(q,0,-.96,0,2.12,.86,2.15,true);
+function tree(){const q=new Cloud();
+ // Screen-wide snowfall uses three depth cues and the same depth buffer as the tree.
+ for(let i=0;i<1300;i++)q.add(q.random(),q.random(),q.random(),0,1,0,palette.snow,17,0,q.random()*TAU);
+ pine(q,0,-.96,0,2.12,.86,2.15,true);
  for(let i=0;i<9000;i++){let u=i/8999,a=u*TAU*4,y=-.9+u*1.94,r=.88*Math.pow(1-u,1.05)+.035;let jitter=(q.random()-.5)*.025;q.add(Math.cos(a)*(r+jitter),y-.055*Math.abs(Math.sin(a*2.5)),Math.sin(a)*(r+jitter),Math.cos(a),.4,Math.sin(a),palette.gold,1,5.4+u*2,i*.7)}
  for(let i=0;i<48;i++){let u=(i+.5)/48,y=-.85+u*1.77,a=i*2.399963,r=.88*Math.pow(1-u,1.05);q.sphere(Math.cos(a)*r,y,Math.sin(a)*r,.052+.03*(1-u),i%3?palette.red:palette.gold,2,430,7.3+u*1.5)}
  for(let i=0;i<220;i++){let u=q.random(),a=i*2.399963,r=.90*Math.pow(1-u,1.05);q.sphere(Math.cos(a)*r,-.94+2.03*u,Math.sin(a)*r,.016,i%5===0?[.2,.5,1]:[1,.85,.52],3,32,8.3+q.random())}

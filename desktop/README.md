@@ -1,6 +1,6 @@
 # Natal em ASCII — Windows e cartão web
 
-Quatro animações: árvore de Natal, água-viva, globo com vila natalina genérica e fogos sobre pontes. Renderização ASCII com iluminação, profundidade, luzes e reflexos; geometrias próprias para computador. Não é a imagem 240 × 240 ampliada. A árvore tem 243.671 pontos de geometria, contra 14.628 no ESP32. A quantidade de caracteres se adapta à janela e ao nível de detalhe, até 720 × 400 células. O desempenho depende da GPU e do tamanho da janela.
+Quatro animações: árvore de Natal, água-viva, globo com vila natalina genérica e fogos sobre pontes. Renderização ASCII com iluminação, profundidade, luzes e reflexos; geometrias próprias para computador. Não é a imagem 240 × 240 ampliada. A árvore inclui 1.300 flocos em movimento independente da rotação, com velocidades, tons e profundidades diferentes, além de neve branca sobre os galhos. A árvore tem 244.024 pontos de geometria, contra 14.628 no ESP32. A quantidade de caracteres se adapta à janela e ao nível de detalhe, até 720 × 400 células. O desempenho depende da GPU e do tamanho da janela.
 
 ## Windows 10/11 x64
 

@@ -6,6 +6,8 @@ uniform float time,aspect,distanceToCamera;uniform int scene;
 out vec4 color;
 vec3 hsv(float h){vec3 p=abs(fract(vec3(h)+vec3(0.,.6667,.3333))*6.-3.);return .15+.85*clamp(p-1.,0.,1.);}
 void main(){vec3 p=pos,n=normal,c=tint;float k=meta.x,age=time-meta.y,emit=0.,gain=1.;float clock=mod(time,52.);bool hide=false;
+ // Flakes stay in camera space; their depth still lets branches occlude distant snow.
+ if(k==17.){float layer=pos.z;float x=2.*fract(pos.x+.018*sin(time*.35+meta.z)+time*(.003+.006*layer))-1.;float y=1.-2.*fract(pos.y+time*(.025+.085*layer));float z=distanceToCamera+2.6-4.8*layer;gl_Position=vec4(x*z,y*z,(30.1/29.9)*z-(6./29.9),z);gl_PointSize=mix(1.,1.3,layer);color=vec4(tint*(.28+.66*layer),1.);return;}
  if(scene==0 && clock<meta.y)hide=true;
  if(scene==0)gain=smoothstep(0.,.5,clock-meta.y);
  if(k==9.){float halfHeight=sqrt(max(0.,.98*.98-dot(p.xz,p.xz)));float top=.22+halfHeight,bottom=-.40;p.y=top-mod(meta.z*(top-bottom)+time*(.10+.10*fract(meta.z*31.)),top-bottom);p.x+=.012*sin(time+meta.z*30.);n=vec3(0,1,-1);}
@@ -20,7 +22,7 @@ void main(){vec3 p=pos,n=normal,c=tint;float k=meta.x,age=time-meta.y,emit=0.,ga
  mat3 tilt=mat3(1.,0.,0.,0.,.987227,-.159318,0.,.159318,.987227);p=tilt*p;n=normalize(tilt*n);
  float lam=max(0.,dot(n,normalize(vec3(-.50,.64,-.61))));float light=(.26+.84*lam)*meta.w;
  if(k==7. || k==8.)light=.18+.82*lam+.14*pow(1.-abs(n.z),3.);
- if(k==5.)light=.30+.78*lam;
+ if(k==5.)light=.60+.40*lam;
  float spec=pow(max(0.,dot(n,normalize(vec3(-.27,.35,-.90)))),26.);
  if(k==1. || k==2. || k==7.)c=mix(c*light,vec3(1.,.95,.82),spec*(k==7.?.72:.9));else c*=light;
  if(k==3. || k==16.){c=tint*(.75+.35*pow(.5+.5*sin(time*3.+meta.z),2.));emit=.9;}
@@ -37,11 +39,11 @@ precision highp float;out vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_
 const QFS=`#version 300 es
 precision highp float;uniform sampler2D image,depthImage,atlas;uniform vec2 grid,resolution;uniform float exposure,aspect,distanceToCamera;uniform int scene;out vec4 frag;
 float hit(vec2 ray){vec3 oc=vec3(0.,-.22*.987227,-distanceToCamera+.22*.159318);vec3 d=vec3(ray,1.);float a=dot(d,d),b=dot(oc,d),c=dot(oc,oc)-1.;float disc=b*b-a*c;return disc>0.?(-b-sqrt(disc))/a:-1.;}
-void main(){vec2 cell=floor(gl_FragCoord.xy/resolution*grid),at=(cell+.5)/grid;vec4 sampleColor=texelFetch(image,ivec2(cell),0);vec3 col=sampleColor.rgb;float emit=sampleColor.a;
+void main(){vec2 cell=floor(gl_FragCoord.xy/resolution*grid),at=(cell+.5)/grid;vec4 sampleColor=texelFetch(image,ivec2(cell),0);vec3 col=sampleColor.rgb;float emit=sampleColor.a;bool snowfall=scene==0 && emit>.98;if(snowfall)emit=0.;
  if(scene==2){vec2 ray=(at*2.-1.)*vec2(aspect,1.)/2.7;float t=hit(ray);if(t>0.){vec3 p=vec3(ray*t,t-distanceToCamera);vec3 center=vec3(0.,.22*.987227,-.22*.159318);vec3 n=normalize(p-center);float worldY=p.y*.987227-p.z*.159318;float ndc=texture(depthImage,at).r*2.-1.;float stored=6./(30.1-ndc*29.9);if(worldY>-.67 && stored>t-.025){float rim=pow(clamp(1.+n.z,0.,1.),2.);vec2 s=(n.xy-vec2(-.48,.48))/vec2(.17,.27);vec2 s2=(n.xy-vec2(.72,.08))/vec2(.10,.22);float shine=exp(-dot(s,s)*2.)*.8+exp(-dot(s2,s2)*2.)*.4;bool edge=hit(ray+vec2(2.*aspect/(grid.x*2.7),0.))<0.||hit(ray-vec2(2.*aspect/(grid.x*2.7),0.))<0.||hit(ray+vec2(0.,2./(grid.y*2.7)))<0.||hit(ray-vec2(0.,2./(grid.y*2.7)))<0.;col+=vec3(.13,.20,.37)*(edge?.8:.05*rim);col+=vec3(.65,.75,1.)*shine;emit+=shine*.12;}}}
- float lum=dot(col,vec3(.2126,.7152,.0722));int glyph=1+int(clamp(lum*1.45,0.,.999)*14.);if(lum<.006)glyph=0;
+ float lum=dot(col,vec3(.2126,.7152,.0722));int glyph=1+int(clamp(lum*1.45,0.,.999)*14.);if(lum<.006)glyph=0;if(snowfall)glyph=lum>.65?7:(lum>.45?6:1);
  vec2 local=fract(gl_FragCoord.xy/resolution*grid);local.y=1.-local.y;float mask=texture(atlas,vec2((float(glyph)+local.x)/15.,local.y)).r;
- vec3 glow=vec3(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 c=texture(image,gl_FragCoord.xy/resolution+vec2(x,y)/grid);glow+=c.rgb*c.a*(3.-float(abs(x)))*(3.-float(abs(y)))/81.;}
+ vec3 glow=vec3(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 c=texelFetch(image,clamp(ivec2(cell)+ivec2(x,y),ivec2(0),ivec2(grid)-ivec2(1)),0);glow+=c.rgb*(scene==0&&c.a>.98?0.:c.a)*(3.-float(abs(x)))*(3.-float(abs(y)))/81.;}
  frag=vec4(pow(clamp((col*mask+glow*.72+col*emit*.08)*exposure,0.,1.),vec3(.9)),1.);
 }`;
 function compile(gl,type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}

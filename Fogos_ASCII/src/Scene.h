@@ -183,10 +183,12 @@ class Scene {
           float x=cosf(a)*rr-sinf(a)*spread, z=sinf(a)*rr+cosf(a)*spread;
           float yy=y+0.04f*u-0.13f*u*u;
           uint16_t col=rgb(24+int(noise(seed+1)*24),158+int(noise(seed+2)*65),65);
-          if (noise(seed+3)>0.965f && u>0.55f) col=rgb(170,196,206);
+          // Coherent snow caps on selected outer branches, rather than isolated gray needles.
+          bool snow=u>0.55f && hash(uint32_t(layer*100+branch))%4==0 && noise(seed+3)>0.18f;
+          if(snow) {col=rgb(232,242,250);yy+=0.012f;}
           float normalA=a+(noise(seed+4)-0.5f)*0.65f;
-          add(x,yy,z,col,0.5f+4.5f*(y+0.85f)/1.75f,ramp[hash(seed)%6],NEEDLE,
-              cosf(normalA),0.3f+0.45f*noise(seed+5),sinf(normalA),0.35f+0.65f*u);
+          add(x,yy,z,col,0.5f+4.5f*(y+0.85f)/1.75f,snow?'#':ramp[hash(seed)%6],snow?SNOW:NEEDLE,
+              snow?0:cosf(normalA),snow?1:0.3f+0.45f*noise(seed+5),snow?0:sinf(normalA),snow?1:0.35f+0.65f*u);
         }
       }
       for (int band=0;band<3;++band) for (int j=0;j<56;++j) {
@@ -245,8 +247,25 @@ class Scene {
     }
     finishPoints();
   }
+  void treeSnowfall(float t) {
+    // Camera-space layers: snowfall keeps falling vertically while the tree rotates.
+    // Match density to the scene area so the code panel is never filled with flakes.
+    int flakes=COLS*rows/11;
+    for(int i=0;i<flakes;++i) {
+      uint32_t seed=uint32_t(i*17+509);
+      float layer=noise(seed),speed=0.025f+layer*0.085f;
+      float x=noise(seed+1)+0.018f*sinf(t*0.35f+noise(seed+2)*TAU)+t*(0.003f+layer*0.006f);
+      float y=noise(seed+3)+fmodf(t,1.0f/speed)*speed;
+      x-=floorf(x);y-=floorf(y);
+      float depth=2.6f-4.8f*layer;
+      float gain=0.28f+0.66f*layer;
+      char glyph=layer>0.70f?'*':(layer>0.38f?'+':'.');
+      put(int(x*COLS),int(y*rows),depth,glyph,shade(rgb(230,239,250),gain));
+    }
+  }
   void background(float t) {
-    for (int i=0;i<90;++i) {
+    if(tree) treeSnowfall(t);
+    for (int i=0;i<(tree?0:90);++i) {
       float x=noise(i*7+8)*COLS;
       float speed=(tree || globe)?0.6f:-0.3f;
       float y=fmodf(noise(i*7+9)*rows+speed*t,float(rows));
@@ -276,6 +295,7 @@ class Scene {
       float spec=0;
       if(p.kind==BALL) spec=specular(nx,ny,nz)*0.88f;
       if(p.kind==GOLD) { light=0.26f+0.83f*lambert;spec=specular(nx,ny,nz)*0.6f; }
+      if(p.kind==SNOW) light=0.60f+0.40f*lambert;
       if(p.kind==STAR) light=1;
       if(p.kind==LIGHT) light=0.55f+0.45f*powf(0.5f+0.5f*sinf(t*3+i),2);
       uint16_t col=highlight(shade(p.color,light),spec);

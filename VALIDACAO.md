@@ -33,7 +33,7 @@ Se o CLI usar um arquivo de configuração específico, defina `ARDUINO_CONFIG=/
 
 `tests/scene_test.cpp` verifica:
 
-- 14.628 pontos finitos da árvore, sete tipos de material e capacidade máxima respeitada.
+- 14.628 pontos finitos da árvore, oito tipos de material e capacidade máxima respeitada.
 - Normais compactas com comprimento unitário, direção da luz lateral, mais de 12 tons verdes e diferença superior a 4× entre verdes claros e escuros no quadro de teste.
 - Interpolação do halo nos limites da tela e presença de emissão nas luzes.
 - Formação progressiva, mudança ao girar e reinício da sequência aos 40 segundos.
@@ -126,6 +126,24 @@ O globo agora contém duas casas com telhados nevados e um pinheiro decorado. A 
 
 O teste `desktop/tests/browser.cjs` passou em Chromium/Linux com WebGL2 via SwiftShader: quatro cenas, pausa, mudança de cena, tela cheia, código, detalhe, movimento, cartão, cópia de link, texto tratado como texto e persistência da URL. Também verifica erro legível quando WebGL2 está indisponível.
 
-Geometria do computador: árvore 243.671 pontos; globo 166.747; água-viva 161.000; fogos 46.442. Janela 3840 × 2160: canvas 3840 × 2062, grade 720 × 257 (185.040 células). Celular simulado 390 × 844: canvas 390 × 719, grade 97 × 119. Sem erros JavaScript ou WebGL nesses testes. Isso não é medição de desempenho em GPU física nem execução nativa Windows.
+Geometria do computador: árvore 244.024 pontos; globo 166.747; água-viva 161.000; fogos 46.442. Janela 3840 × 2160: canvas 3840 × 2062, grade 720 × 257 (185.040 células). Celular simulado 390 × 844: canvas 390 × 719, grade 97 × 119. Sem erros JavaScript ou WebGL nesses testes. Isso não é medição de desempenho em GPU física nem execução nativa Windows.
 
 O pacote Windows preserva os arquivos e licenças do Electron 45.8.2 oficial, confere SHA-256 do runtime, assinatura PE x64 do executável e CRC de todos os arquivos do ZIP. Execução nativa em Windows 10/11 ainda precisa ser conferida. Consulte `desktop/README.md` para reproduzir.
+
+## Neve da árvore conforme os prints
+
+A árvore recebeu neve branca em grupos de pontas dos galhos e flocos em camadas na frente e atrás da geometria. Os flocos não giram com a árvore. No ESP32, a quantidade acompanha a área da cena (436 na grade 80 × 60; 283 no modo com código), sem aumentar o cache de 14.628 pontos ou desenhar no painel. A versão de computador usa 1.300 flocos e 244.024 pontos no total.
+
+`tests/scene_test.cpp` passou nas duas densidades com AddressSanitizer/UndefinedBehaviorSanitizer: verifica tons e profundidades da neve, movimento e isolamento do painel, além das verificações existentes de geometria, luz, memória, formação e rotação.
+
+A suíte `desktop/tests/browser.cjs` também passou após esta revisão: verifica neve visível e movimento nas laterais da tela antes da formação da árvore, além das quatro cenas, controles, cartão, texto seguro, celular e tamanho 4K. Prévias atualizadas.
+
+Compilações reais ESP32-S3 aprovadas com o mesmo FQBN e bibliotecas:
+
+| Firmware com neve | Flash (bytes) | Globais RAM (bytes) |
+| --- | ---: | ---: |
+| `Arvore_ASCII` | 391.592 | 73.968 |
+| `Arvore_ASCII_Codigo` | 397.396 | 74.016 |
+| `Todas_ASCII` | 409.364 | 74.048 |
+
+Sem novo upload físico nem execução nativa Windows. O pacote Windows foi regenerado com o mesmo runtime oficial verificado.

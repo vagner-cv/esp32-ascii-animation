@@ -10,7 +10,7 @@ static uint64_t checksum(const Scene &s) {
   return v;
 }
 static int occupied(const Scene &s) {
-  int n=0;for(int i=0;i<COLS*s.rows;++i) if(s.cells[i].depth<50 && s.cells[i].glyph!=' ') ++n;return n;
+  int n=0;for(int i=0;i<COLS*s.rows;++i) if(s.cells[i].depth<50 && s.cells[i].glyph!=' ' && s.cells[i].glyph!='.' && s.cells[i].glyph!='+' && s.cells[i].glyph!='*') ++n;return n;
 }
 int main() {
   std::unique_ptr<Point[]> storage(new Point[MAX_POINTS]);
@@ -23,7 +23,20 @@ int main() {
     float normalLength=sqrtf(float(p.nx*p.nx+p.ny*p.ny+p.nz*p.nz))/127;
     assert(normalLength>0.97f && normalLength<1.02f);
   }
-  assert(kinds.size()==7);
+  assert(kinds.size()==8);
+  // Snow fills the scene, changes with time, spans front/back depth and stays out of the panel.
+  for(bool split:{false,true}) {
+    tree.rows=split?SPLIT_ROWS:MAX_ROWS;
+    for(auto &c:tree.cells)c={10000,0,' ',0};
+    tree.treeSnowfall(0);auto first=checksum(tree);int near=0,far=0;std::set<uint16_t> snowTones;
+    for(int i=0;i<COLS*tree.rows;++i)if(tree.cells[i].glyph!=' ') {
+      if(tree.cells[i].depth<0)++near;else ++far;snowTones.insert(tree.cells[i].color);
+    }
+    assert(near>30 && far>40 && snowTones.size()>8);
+    for(auto &c:tree.cells)c={10000,0,' ',0};
+    tree.treeSnowfall(.5f);assert(checksum(tree)!=first);
+    for(int i=COLS*tree.rows;i<COLS*MAX_ROWS;++i)assert(tree.cells[i].glyph==' ');
+  }
   tree.render(0,false);int start=occupied(tree);
   tree.render(15,false);assert(occupied(tree)>start+250);
   assert(diffuse(-1,0,0)>diffuse(1,0,0)+0.5f);
@@ -39,7 +52,7 @@ int main() {
   assert(tree.hasGlow);
   for(int y=0;y<240;++y) for(int x=0;x<240;++x) (void)tree.glowAt(x,y);
   auto full=checksum(tree);tree.render(18,false);assert(checksum(tree)!=full);
-  tree.render(40,false);assert(occupied(tree)==start);
+  tree.render(40,false);assert(occupied(tree)==start); // Counts geometry, excluding distant snow in occupied().
   Scene jelly(false,nullptr);
   for(bool split:{false,true}) {
     for(Scene *s:{&tree,&jelly}) {
@@ -73,7 +86,7 @@ int main() {
     Scene light(true,small.get(),false,capacity);light.buildTree();
     assert(!light.overflow && light.count==capacity);
     std::set<int> materials;for(int i=0;i<light.count;++i)materials.insert(light.points[i].kind);
-    assert(materials.size()==7);
+    assert(materials.size()==8);
     light.render(15,false);assert(occupied(light)>100);
     light.render(16,true);assert(occupied(light)>50);
   }
